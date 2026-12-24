@@ -52,7 +52,7 @@
     --s-lg: 24px;
     --s-xl: 32px;
     --s-xxl: 48px;
-    --s-section: 96px;
+    --s-section: 64px;
 
     /* 폰트 — Inter 대체 (DESIGN.md Note on Font Substitutes) */
     --font-display: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", "Malgun Gothic", sans-serif;
@@ -63,9 +63,9 @@
     --max-narrow: 880px;
 
     /* 배경 사진용 — 모드에 맞는 오버레이 색 */
-    --bg-overlay-top: rgba(1, 1, 2, 0.4);
-    --bg-overlay-bottom: rgba(1, 1, 2, 0.92);
-    --hero-overlay: rgba(1, 1, 2, 0.55);
+    --bg-overlay-top: rgba(1, 1, 2, 0.55);
+    --bg-overlay-bottom: rgba(1, 1, 2, 0.85);
+    --hero-overlay: rgba(1, 1, 2, 0.45);
 }
 
 /* ============================================================
@@ -87,9 +87,9 @@ html[data-theme="light"] {
     --inverse-canvas: #010102;
     --inverse-surface-1: #0f1011;
     --inverse-ink: #f7f8f8;
-    --bg-overlay-top: rgba(255, 255, 255, 0.35);
-    --bg-overlay-bottom: rgba(255, 255, 255, 0.92);
-    --hero-overlay: rgba(255, 255, 255, 0.45);
+    --bg-overlay-top: rgba(255, 255, 255, 0.5);
+    --bg-overlay-bottom: rgba(255, 255, 255, 0.88);
+    --hero-overlay: rgba(255, 255, 255, 0.35);
 }
 
 html { scroll-behavior: smooth; }
@@ -597,6 +597,7 @@ html[data-theme="light"] .hero-overlay {
    ============================================================ */
 .section-bg {
     position: relative;
+    min-height: 60vh;
 }
 
 .section-bg::before {
@@ -1448,9 +1449,22 @@ html[data-theme="light"] .hero-overlay {
 
 .top-nav-links.open a:last-child { border-bottom: none; }
 
-/* AOS 부드럽게 */
-[data-aos] {
-    pointer-events: auto;
+/* ============================================================
+   자체 스크롤 reveal — IntersectionObserver 기반
+   data-reveal 속성 요소가 뷰포트에 들어오면 .in 클래스 부착
+   동적 렌더 요소도 안정적으로 처리 (AOS와 달리 갇힘 없음)
+   ============================================================ */
+[data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal].in {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 /* reduced motion — 애니메이션 끄기 */
@@ -1463,5 +1477,5 @@ html[data-theme="light"] .hero-overlay {
         animation-iteration-count: 1 !important;
         transition-duration: 0.001ms !important;
     }
-    [data-aos] { opacity: 1 !important; transform: none !important; }
+    [data-reveal] { opacity: 1 !important; transform: none !important; }
 }

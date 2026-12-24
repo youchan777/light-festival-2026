@@ -1,5 +1,5 @@
 // 빛축제 2026 — Linear 디자인 + 동적 웹페이지
-// Supabase + 파티클 + 실시간 카운트 + 필터/타임라인 + 검색 + 다크모드 + i18n + AOS
+// Supabase + 파티클 + 실시간 카운트 + 필터/타임라인 + 검색 + 다크모드 + i18n + 자체 스크롤 reveal
 
 const SUPABASE_URL = "https://gqxnlsiqlvlppnqpglpy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_5DaTQnAcnko1bhKDt5jKHw_edqGE6Rv";
@@ -15,26 +15,37 @@ try {
 }
 
 // ============================================================
-// AOS 초기화
+// 자체 스크롤 reveal — IntersectionObserver 기반
+// 동적 요소도 안정적으로 처리 (갇힘 없음)
 // ============================================================
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function initAOS() {
-    if (window.AOS && !prefersReducedMotion) {
-        AOS.init({
-            duration: 600,
-            easing: 'ease-out-cubic',
-            once: true,
-            offset: 80,
-            disable: prefersReducedMotion ? 'body' : false
-        });
+let revealObserver = null;
+
+function initReveal() {
+    if (prefersReducedMotion) {
+        // 동작 줄이기: 모든 data-reveal 즉시 표시
+        document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('in'));
+        return;
     }
+    revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('in');
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+    observeReveals();
 }
 
-function refreshAOS() {
-    if (window.AOS && !prefersReducedMotion) {
-        AOS.refreshHard();
-    }
+function observeReveals() {
+    if (!revealObserver) return;
+    // 아직 in이 아닌 data-reveal 요소 관찰
+    document.querySelectorAll('[data-reveal]:not(.in)').forEach((el) => {
+        revealObserver.observe(el);
+    });
 }
 
 // ============================================================
@@ -519,19 +530,25 @@ function subscribeCardClicks() {
 }
 
 // ============================================================
-// 동적 데이터 렌더링 — AOS 속성 포함
+// 동적 데이터 렌더링 — data-reveal 속성 포함 (자체 observer)
 // ============================================================
 let programData = [];
 let lineupData = [];
 let ticketData = [];
 let faqData = [];
-let aosCounter = 0;
+let revealCounter = 0;
 
-function nextAOSDelay() {
-    // 카드별 시간차 (50ms 단위)
-    const d = 50 + (aosCounter * 50);
-    aosCounter = (aosCounter + 1) % 8;
+function nextRevealDelay() {
+    // 카드별 시간차 (60ms 단위, 최대 6개까지만 증가)
+    const d = 60 * Math.min(revealCounter, 6);
+    revealCounter = (revealCounter + 1) % 8;
     return d;
+}
+
+function revealAttr() {
+    if (prefersReducedMotion) return '';
+    const delay = nextRevealDelay();
+    return `data-reveal style="--reveal-delay:${delay}ms"`;
 }
 
 async function renderPrograms() {
@@ -554,7 +571,7 @@ async function renderPrograms() {
         }
 
         programData = data;
-        aosCounter = 0;
+        revealCounter = 0;
 
         const linkByCategory = {
             media_art: { href: '#lineup', label: currentLang === 'ko' ? '자세히 보기 →' : 'Learn more →' },
@@ -565,10 +582,9 @@ async function renderPrograms() {
         grid.innerHTML = data.map(p => {
             const cardKey = 'program_' + slugify(p.title);
             const link = linkByCategory[p.category] || { href: '#', label: '→' };
-            const delay = nextAOSDelay();
-            const aosAttr = prefersReducedMotion ? '' : `data-aos="fade-up" data-aos-delay="${delay}"`;
+            const rAttr = revealAttr();
             return `
-                <article class="feature-card" data-card-key="${cardKey}" data-card-type="program" ${aosAttr}>
+                <article class="feature-card" data-card-key="${cardKey}" data-card-type="program" ${rAttr}>
                     <span class="card-count" data-card-key="${cardKey}" aria-label="${t('count.aria')}"></span>
                     <div class="feature-image">
                         <img src="${escapeAttr(p.image_url)}" alt="${escapeAttr(p.title)}" loading="lazy">
@@ -582,7 +598,7 @@ async function renderPrograms() {
                 </article>`;
         }).join('');
 
-        refreshAOS();
+        observeReveals();
     } catch (e) {
         grid.innerHTML = `<div class="load-placeholder">${t('load.error.program')}</div>`;
         console.warn('프로그램 로드 실패:', e.message);
@@ -619,7 +635,7 @@ async function renderLineup() {
         lineupData = data;
         renderLineupGrid(data);
         renderLineupTimeline(data);
-        refreshAOS();
+        observeReveals();
     } catch (e) {
         if (grid) grid.innerHTML = `<div class="load-placeholder">${t('load.error.lineup')}</div>`;
         console.warn('라인업 로드 실패:', e.message);
@@ -661,7 +677,7 @@ function renderLineupGrid(data) {
         return;
     }
 
-    aosCounter = 0;
+    revealCounter = 0;
 
     grid.innerHTML = Object.keys(days).sort().map(dayNum => {
         const day = parseInt(dayNum, 10);
@@ -669,8 +685,7 @@ function renderLineupGrid(data) {
         const sets = days[dayNum];
         const cardKey = 'lineup_day_' + day;
         const mood = sets[0]?.mood || '';
-        const delay = nextAOSDelay();
-        const aosAttr = prefersReducedMotion ? '' : `data-aos="fade-up" data-aos-delay="${delay}"`;
+        const rAttr = revealAttr();
 
         const setlistHtml = sets.map(s => {
             const time = formatTime(s.start_time);
@@ -679,7 +694,7 @@ function renderLineupGrid(data) {
         }).join('');
 
         return `
-            <article class="lineup-card" data-card-key="${cardKey}" data-card-type="lineup" ${aosAttr}>
+            <article class="lineup-card" data-card-key="${cardKey}" data-card-type="lineup" ${rAttr}>
                 <span class="card-count" data-card-key="${cardKey}" aria-label="${t('count.aria')}"></span>
                 <header class="lineup-head">
                     <span class="day-no">${label.no}</span>
@@ -692,7 +707,7 @@ function renderLineupGrid(data) {
 
     syncCountsWithCache();
     attachCardClickHandlers();
-    refreshAOS();
+    observeReveals();
 }
 
 function renderLineupTimeline(data) {
@@ -779,7 +794,7 @@ async function renderTickets() {
         }
 
         ticketData = data;
-        aosCounter = 0;
+        revealCounter = 0;
 
         grid.innerHTML = data.map(tier => {
             const cardKey = 'ticket_' + slugify(tier.name);
@@ -789,11 +804,10 @@ async function renderTickets() {
             const priceStr = '₩' + Number(tier.price_krw).toLocaleString('ko-KR');
             const btnLabel = currentLang === 'ko' ? '예매하기' : 'Buy';
             const features = (tier.features || []).map(f => `<li>${escapeHtml(f)}</li>`).join('');
-            const delay = nextAOSDelay();
-            const aosAttr = prefersReducedMotion ? '' : `data-aos="fade-up" data-aos-delay="${delay}"`;
+            const rAttr = revealAttr();
 
             return `
-                <article class="tier-card${featuredCls}" data-card-key="${cardKey}" data-card-type="ticket" ${aosAttr}>
+                <article class="tier-card${featuredCls}" data-card-key="${cardKey}" data-card-type="ticket" ${rAttr}>
                     ${badge}
                     <span class="card-count" data-card-key="${cardKey}" aria-label="${t('count.aria')}"></span>
                     <h3 class="tier-name">${escapeHtml(tier.name)}</h3>
@@ -803,7 +817,7 @@ async function renderTickets() {
                 </article>`;
         }).join('');
 
-        refreshAOS();
+        observeReveals();
     } catch (e) {
         grid.innerHTML = `<div class="load-placeholder">${t('load.error.tickets')}</div>`;
         console.warn('티켓 로드 실패:', e.message);
@@ -830,20 +844,19 @@ async function renderFaq() {
         }
 
         faqData = data;
-        aosCounter = 0;
+        revealCounter = 0;
 
         list.innerHTML = data.map((f, i) => {
             const openAttr = i === 0 ? ' open' : '';
-            const delay = nextAOSDelay();
-            const aosAttr = prefersReducedMotion ? '' : `data-aos="fade-up" data-aos-delay="${delay}"`;
+            const rAttr = revealAttr();
             return `
-                <details class="faq-item"${openAttr} ${aosAttr}>
+                <details class="faq-item"${openAttr} ${rAttr}>
                     <summary>${escapeHtml(f.question)}</summary>
                     <p>${escapeHtml(f.answer)}</p>
                 </details>`;
         }).join('');
 
-        refreshAOS();
+        observeReveals();
     } catch (e) {
         list.innerHTML = `<div class="load-placeholder">${t('load.error.faq')}</div>`;
         console.warn('FAQ 로드 실패:', e.message);
@@ -1014,7 +1027,7 @@ function cssEscape(s) {
 // 초기화
 // ============================================================
 async function renderAll() {
-    aosCounter = 0;
+    revealCounter = 0;
     await Promise.all([
         renderPrograms(),
         renderLineup(),
@@ -1024,13 +1037,13 @@ async function renderAll() {
     attachCardClickHandlers();
     buildSearchIndex();
     syncCountsWithCache();
-    refreshAOS();
+    observeReveals();
 }
 
 async function init() {
     initTheme();
     applyI18n();
-    initAOS();
+    initReveal();
     initParticles();
     attachMapMarkers();
     attachFilterTabs();
@@ -1040,7 +1053,7 @@ async function init() {
     await renderAll();
     await loadCardCounts();
     subscribeCardClicks();
-    refreshAOS();
+    observeReveals();
 }
 
 if (document.readyState === 'loading') {
