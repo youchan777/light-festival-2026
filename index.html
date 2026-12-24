@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>빛축제 2026 — 한강공원</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.1/dist/aos.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- top-nav: Linear 56px, canvas 배경 -->
+    <nav class="top-nav" aria-label="주요 메뉴">
+        <div class="top-nav-inner">
+            <a href="#" class="brand-wordmark">
+                <svg class="brand-mark" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                    <rect x="2" y="2" width="16" height="16" rx="4" fill="currentColor"/>
+                    <path d="M6 10 L9 13 L14 7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span data-i18n="brand">빛축제</span>
+            </a>
+            <div class="top-nav-links">
+                <a href="#program" data-i18n="nav.program">프로그램</a>
+                <a href="#lineup" data-i18n="nav.lineup">라인업</a>
+                <a href="#location" data-i18n="nav.location">오시는 길</a>
+                <a href="#faq" data-i18n="nav.faq">자주 묻는 질문</a>
+            </div>
+            <div class="top-nav-right">
+                <button class="theme-toggle" id="theme-toggle" aria-label="테마 전환" title="테마 전환">
+                    <span class="theme-icon">◐</span>
+                </button>
+                <button class="lang-toggle" id="lang-toggle" aria-label="언어 전환">EN</button>
+                <button class="search-toggle" id="search-toggle" aria-label="검색" title="검색">⌕</button>
+                <a href="#" class="btn-text-link" data-i18n="nav.signin">로그인</a>
+                <a href="#tickets" class="btn btn-primary btn-nav" data-i18n="nav.tickets">티켓 예매</a>
+                <button class="menu-toggle" aria-label="메뉴 열기" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+        <div class="search-drawer" id="search-drawer" hidden>
+            <input type="search" id="search-input" placeholder="아티스트, 프로그램, FAQ 검색…" autocomplete="off">
+            <div class="search-results" id="search-results" role="listbox"></div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- HERO: hero.jpg 전체 배경, 천천히 확대 + 순차 등장 -->
+        <section class="hero" id="top">
+            <div class="hero-bg" aria-hidden="true"></div>
+            <div class="hero-overlay" aria-hidden="true"></div>
+            <canvas id="hero-particles" aria-hidden="true"></canvas>
+            <div class="hero-content">
+                <p class="hero-eyebrow hero-reveal" style="--d:0s" data-i18n="hero.eyebrow">2026년 9월 18일 – 21일 · 한강공원 여의도</p>
+                <h1 class="hero-headline hero-reveal" style="--d:.4s" data-i18n-html="hero.headline">밤이 오면,<br>도시가 무대가 됩니다.</h1>
+                <p class="hero-sub hero-reveal" style="--d:.8s" data-i18n="hero.sub">한강 위로 떠오르는 빛, 소리, 그리고 사람. 나흘 동안 여의도 전체가 하나의 축제가 됩니다.</p>
+                <div class="hero-cta hero-reveal" style="--d:1.2s">
+                    <a href="#program" class="btn btn-primary" data-i18n="hero.ctaProgram">프로그램 보기</a>
+                    <a href="#tickets" class="btn btn-secondary" data-i18n="hero.ctaTickets">티켓 예매</a>
+                </div>
+                <div class="hero-stats hero-reveal" style="--d:1.6s">
+                    <div class="stat"><span class="stat-num">4</span><span class="stat-label" data-i18n="stat.days">일간</span></div>
+                    <div class="stat"><span class="stat-num">20+</span><span class="stat-label" data-i18n="stat.artists">아티스트</span></div>
+                    <div class="stat"><span class="stat-num">60</span><span class="stat-label" data-i18n="stat.trucks">푸드트럭</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 프로그램 — program.jpg 배경 -->
+        <section class="section section-bg section-bg-program" id="program">
+            <div class="section-bg-overlay" aria-hidden="true"></div>
+            <div class="container">
+                <header class="section-head" data-aos="fade-up">
+                    <p class="eyebrow" data-i18n="program.eyebrow">프로그램</p>
+                    <h2 class="section-title" data-i18n="program.title">무엇을 즐길까</h2>
+                    <p class="section-lead" data-i18n="program.lead">빛, 무대, 그리고 밤의 미식. 축제의 세 가지 중심.</p>
+                </header>
+                <div class="feature-grid" id="program-grid"></div>
+            </div>
+        </section>
+
+        <!-- 라인업 — lineup.jpg 배경, 필터 탭 + 타임라인 -->
+        <section class="section section-bg section-bg-lineup" id="lineup">
+            <div class="section-bg-overlay" aria-hidden="true"></div>
+            <div class="container">
+                <header class="section-head" data-aos="fade-up">
+                    <p class="eyebrow" data-i18n="lineup.eyebrow">라인업</p>
+                    <h2 class="section-title" data-i18n="lineup.title">나흘의 무대</h2>
+                    <p class="section-lead" data-i18n="lineup.lead">날짜별로 분위기가 다릅니다. 헤드라이너는 각 날짜 아래 라벤더로 표시됩니다.</p>
+                </header>
+
+                <div class="filter-tabs" role="tablist" aria-label="날짜 필터" data-aos="fade-up">
+                    <button class="filter-tab active" role="tab" data-day="all" aria-selected="true" data-i18n="lineup.all">전체</button>
+                    <button class="filter-tab" role="tab" data-day="1" aria-selected="false">DAY 1</button>
+                    <button class="filter-tab" role="tab" data-day="2" aria-selected="false">DAY 2</button>
+                    <button class="filter-tab" role="tab" data-day="3" aria-selected="false">DAY 3</button>
+                    <button class="filter-tab" role="tab" data-day="4" aria-selected="false">DAY 4</button>
+                </div>
+
+                <div class="view-toggle" data-aos="fade-up">
+                    <button class="view-btn active" id="view-grid-btn" data-view="grid" data-i18n="lineup.gridView">카드</button>
+                    <button class="view-btn" id="view-timeline-btn" data-view="timeline" data-i18n="lineup.timelineView">타임라인</button>
+                </div>
+
+                <div class="lineup-view" id="lineup-view">
+                    <div class="lineup-grid" id="lineup-grid"></div>
+                    <div class="lineup-timeline" id="lineup-timeline" hidden></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 오시는 길 -->
+        <section class="section" id="location">
+            <div class="container container-narrow">
+                <header class="section-head" data-aos="fade-up">
+                    <p class="eyebrow" data-i18n="location.eyebrow">오시는 길</p>
+                    <h2 class="section-title" data-i18n="location.title">한강공원 여의도</h2>
+                    <p class="section-lead" data-i18n="location.lead">대중교통을 이용해 주세요. 마커를 누르면 각 장소의 위치가 나타납니다.</p>
+                </header>
+
+                <dl class="location-list" data-aos="fade-up">
+                    <div class="location-item">
+                        <dt data-i18n="location.place">장소</dt>
+                        <dd data-i18n="location.placeVal">서울특별시 영등포구 여의동, 한강공원 일대</dd>
+                    </div>
+                    <div class="location-item">
+                        <dt data-i18n="location.subway">지하철</dt>
+                        <dd data-i18n="location.subway1">5호선 여의나루역 2번 출구에서 도보 10분</dd>
+                        <dd data-i18n="location.subway2">9호선 국회의사당역 1번 출구에서 도보 12분</dd>
+                    </div>
+                    <div class="location-item">
+                        <dt data-i18n="location.bus">버스</dt>
+                        <dd data-i18n="location.busVal">간선 150·461·663, 지선 503·571 — '한강공원' 정류장에서 하차</dd>
+                    </div>
+                    <div class="location-item">
+                        <dt data-i18n="location.shuttle">셔틀</dt>
+                        <dd data-i18n="location.shuttleVal">여의나루역과 메인 게이트 사이, 오후 6시부터 자정까지 10분 간격 운행</dd>
+                    </div>
+                </dl>
+
+                <div class="location-map" data-aos="fade-up">
+                    <div class="map-box">
+                        <div class="map-river" aria-hidden="true"></div>
+                        <span class="map-station">여의나루역</span>
+                        <button class="map-marker" data-name="메인 게이트">
+                            <span class="marker-dot" aria-hidden="true"></span>
+                            <span class="marker-label">메인 게이트</span>
+                        </button>
+                        <button class="map-marker" data-name="메인 스테이지">
+                            <span class="marker-dot" aria-hidden="true"></span>
+                            <span class="marker-label">메인 스테이지</span>
+                        </button>
+                        <button class="map-marker" data-name="푸드존">
+                            <span class="marker-dot" aria-hidden="true"></span>
+                            <span class="marker-label">푸드존</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 티켓 — ticket.jpg 배경 -->
+        <section class="section section-bg section-bg-ticket" id="tickets">
+            <div class="section-bg-overlay" aria-hidden="true"></div>
+            <div class="container">
+                <header class="section-head" data-aos="fade-up">
+                    <p class="eyebrow" data-i18n="tickets.eyebrow">티켓</p>
+                    <h2 class="section-title" data-i18n="tickets.title">하루, 나흘, VIP</h2>
+                    <p class="section-lead" data-i18n="tickets.lead">얼리버드 할인이 진행 중입니다.</p>
+                </header>
+                <div class="pricing-grid" id="ticket-grid"></div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section class="section" id="faq">
+            <div class="container container-narrow">
+                <header class="section-head" data-aos="fade-up">
+                    <p class="eyebrow" data-i18n="faq.eyebrow">자주 묻는 질문</p>
+                    <h2 class="section-title" data-i18n="faq.title">축제장에서 생기는 궁금증</h2>
+                </header>
+                <div class="faq-list" id="faq-list"></div>
+            </div>
+        </section>
+
+        <!-- CTA -->
+        <section class="section cta-section">
+            <div class="container">
+                <div class="cta-banner" data-aos="fade-up">
+                    <h2 class="cta-headline" data-i18n="cta.headline">지금, 빛축제의 밤으로</h2>
+                    <p class="cta-sub" data-i18n="cta.sub">축제까지 D-3. 얼리버드 할인이 진행 중입니다.</p>
+                    <a href="#tickets" class="btn btn-primary" data-i18n="cta.button">티켓 예매</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <p class="footer-wordmark">
+                    <svg class="brand-mark brand-mark-small" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+                        <rect x="2" y="2" width="16" height="16" rx="4" fill="currentColor"/>
+                        <path d="M6 10 L9 13 L14 7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span data-i18n="brand">빛축제</span>
+                </p>
+                <p class="footer-tagline" data-i18n="footer.tagline">밤이 오면, 도시 전체가 하나의 무대가 됩니다.</p>
+            </div>
+            <nav class="footer-nav" aria-label="푸터 메뉴">
+                <div class="footer-col">
+                    <h4 data-i18n="footer.festival">축제</h4>
+                    <a href="#program" data-i18n="nav.program">프로그램</a>
+                    <a href="#lineup" data-i18n="nav.lineup">라인업</a>
+                    <a href="#tickets" data-i18n="nav.tickets">티켓</a>
+                </div>
+                <div class="footer-col">
+                    <h4 data-i18n="footer.info">안내</h4>
+                    <a href="#location" data-i18n="nav.location">오시는 길</a>
+                    <a href="#faq" data-i18n="nav.faq">자주 묻는 질문</a>
+                    <a href="#" data-i18n="footer.notice">공지사항</a>
+                </div>
+                <div class="footer-col">
+                    <h4 data-i18n="footer.news">소식</h4>
+                    <a href="#" data-i18n="footer.press">보도자료</a>
+                    <a href="#" data-i18n="footer.contact">문의하기</a>
+                    <a href="#">SNS</a>
+                </div>
+            </nav>
+        </div>
+        <div class="footer-bottom">
+            <p data-i18n="footer.copyright">© 2026 빛축제 조직위원회</p>
+            <p class="footer-meta" data-i18n="footer.meta">한강공원 여의도 · 9월 18일 – 21일</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fuse.js@7/dist/fuse.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.1/dist/aos.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
